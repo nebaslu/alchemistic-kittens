@@ -18,7 +18,6 @@ export class Player {
   private now = 0;
   private poseUntil = 0;
   private poseTexture = 'char-idle';
-  private facing: 'down' | 'up' | 'side' = 'down';
   private frameClock = 0;
   private frameIndex = 0;
 
@@ -57,30 +56,19 @@ export class Player {
         this.sprite.setTexture(this.poseTexture);
       }
     } else if (mag > 0.05) {
-      if (Math.abs(vx) >= Math.abs(vy)) {
-        this.facing = 'side';
+      if (Math.abs(vx) > 0.05) {
         this.sprite.setFlipX(vx < 0);
-      } else {
-        this.facing = vy > 0 ? 'down' : 'up';
-        this.sprite.setFlipX(false);
       }
       this.frameClock += dt;
       if (this.frameClock >= 0.15) {
         this.frameClock = 0;
         this.frameIndex = this.frameIndex === 0 ? 1 : 0;
       }
-      this.sprite.setTexture(`char-${this.facing}${this.frameIndex}`);
+      this.sprite.setTexture(`char-side${this.frameIndex}`);
     } else {
       this.frameIndex = 0;
-      const idleKey = this.item
-        ? 'char-carry'
-        : this.facing === 'up'
-          ? 'char-back0'
-          : this.facing === 'side'
-            ? 'char-side0'
-            : 'char-idle';
-      if (this.sprite.anims.isPlaying || this.sprite.texture.key !== idleKey) {
-        this.sprite.stop();
+      const idleKey = this.item ? 'char-carry' : 'char-idle';
+      if (this.sprite.texture.key !== idleKey) {
         this.sprite.setTexture(idleKey);
       }
     }
