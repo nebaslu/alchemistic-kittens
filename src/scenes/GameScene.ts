@@ -143,6 +143,7 @@ export class GameScene extends Phaser.Scene {
         (this.cursors.up.isDown || this.wasd.W.isDown ? 1 : 0) +
         touch.y;
       this.player.update(dt, { x: ix, y: iy }, this.stations);
+      this.refreshMortarIcon();
       this.cauldron.update(
         dt,
         () => this.onCauldronExplode(),
@@ -357,6 +358,15 @@ export class GameScene extends Phaser.Scene {
     this.setHint(`Se acabó el tiempo de ${o.recipe.name}. ¡A por el siguiente!`);
   }
 
+  private refreshMortarIcon(): void {
+    const mortar = this.stations.find((s) => s.kind === 'mortar');
+    if (!mortar) return;
+    const slot = this.mortarSlot;
+    if (!slot) mortar.setIcon('station-mortar');
+    else if (slot.progress < this.holdNeeded) mortar.setIcon('station-mortar-grinding');
+    else mortar.setIcon('station-mortar-ground');
+  }
+
   private endMatch(): void {
     if (this.over) return;
     this.over = true;
@@ -417,11 +427,13 @@ export class GameScene extends Phaser.Scene {
       .renderTexture(0, 0, 960, 640)
       .setOrigin(0, 0)
       .setDepth(0);
-    for (let row = 0; row < 26; row++) {
+    for (let row = 0; row < 40; row++) {
       for (let col = 0; col < 18; col++) {
         const x = col * 64 + (row % 2) * 32 - 32;
-        const y = 56 + row * 24;
-        rt.draw((row + col) % 2 === 0 ? 'floor' : 'floor-b', x, y);
+        const y = 48 + row * 16;
+        const deco = (row * 73 + col * 151) % 23;
+        const base = (row + col) % 2 === 0 ? 'floor' : 'floor-b';
+        rt.draw(deco === 0 ? 'floor-rune' : deco === 1 ? 'floor-crack' : base, x, y);
       }
     }
   }
