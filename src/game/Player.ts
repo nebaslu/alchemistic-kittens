@@ -18,6 +18,9 @@ export class Player {
   private now = 0;
   private poseUntil = 0;
   private poseTexture = 'char-idle';
+  private facing: 'down' | 'up' | 'side' = 'down';
+  private frameClock = 0;
+  private frameIndex = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, speed = 235) {
     this.x = x;
@@ -53,14 +56,31 @@ export class Player {
         this.sprite.stop();
         this.sprite.setTexture(this.poseTexture);
       }
-    } else {
-      if (mag > 0.05) {
-        if (!this.sprite.anims.isPlaying) this.sprite.play('char-run');
-      } else if (this.sprite.anims.isPlaying) {
-        this.sprite.stop();
+    } else if (mag > 0.05) {
+      if (Math.abs(vx) >= Math.abs(vy)) {
+        this.facing = 'side';
+        this.sprite.setFlipX(vx < 0);
+      } else {
+        this.facing = vy > 0 ? 'down' : 'up';
+        this.sprite.setFlipX(false);
       }
-      const idleKey = this.item ? 'char-carry' : 'char-idle';
-      if (!this.sprite.anims.isPlaying && this.sprite.texture.key !== idleKey) {
+      this.frameClock += dt;
+      if (this.frameClock >= 0.15) {
+        this.frameClock = 0;
+        this.frameIndex = this.frameIndex === 0 ? 1 : 0;
+      }
+      this.sprite.setTexture(`char-${this.facing}${this.frameIndex}`);
+    } else {
+      this.frameIndex = 0;
+      const idleKey = this.item
+        ? 'char-carry'
+        : this.facing === 'up'
+          ? 'char-back0'
+          : this.facing === 'side'
+            ? 'char-side0'
+            : 'char-idle';
+      if (this.sprite.anims.isPlaying || this.sprite.texture.key !== idleKey) {
+        this.sprite.stop();
         this.sprite.setTexture(idleKey);
       }
     }
