@@ -25,11 +25,19 @@ export function startGame(worldId: string, screenId: string): void {
     pixelArt: true,
     roundPixels: true,
     scale: {
-      mode: Phaser.Scale.FIT,
+      mode: Phaser.Scale.EXPAND,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     scene: [BootScene, GameScene],
   });
+}
+
+export function hideBootOverlay(): void {
+  document.getElementById('boot-overlay')?.classList.add('hidden');
+}
+
+export function showBootOverlay(): void {
+  document.getElementById('boot-overlay')?.classList.remove('hidden');
 }
 
 export function stopGame(): void {
@@ -37,6 +45,7 @@ export function stopGame(): void {
     game.destroy(true);
     game = null;
   }
+  showBootOverlay();
 }
 
 export function setPaused(p: boolean): void {

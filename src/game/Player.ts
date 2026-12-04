@@ -14,6 +14,7 @@ export class Player {
   item: Item | null = null;
   x: number;
   y: number;
+  private readonly scene: Phaser.Scene;
   private readonly speed: number;
   private now = 0;
   private poseUntil = 0;
@@ -22,6 +23,7 @@ export class Player {
   private frameIndex = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, speed = 235) {
+    this.scene = scene;
     this.x = x;
     this.y = y;
     this.speed = speed;
@@ -79,8 +81,8 @@ export class Player {
     const ny = this.y + vy * this.speed * dt;
     if (!this.collides(nx, this.y, stations)) this.x = nx;
     if (!this.collides(this.x, ny, stations)) this.y = ny;
-    this.x = Phaser.Math.Clamp(this.x, 40, 920);
-    this.y = Phaser.Math.Clamp(this.y, 120, 600);
+    this.x = Phaser.Math.Clamp(this.x, 40, this.scene.scale.width - 40);
+    this.y = Phaser.Math.Clamp(this.y, 120, this.scene.scale.height - 40);
     this.sprite.setPosition(this.x, this.y);
     this.heldText.setPosition(this.x, this.y - 118);
     this.refreshHeld();

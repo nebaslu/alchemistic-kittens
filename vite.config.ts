@@ -5,5 +5,11 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     chunkSizeWarningLimit: 1500,
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        editor: 'editor.html',
+      },
+    },
   },
 });

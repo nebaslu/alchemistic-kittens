@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Editor de niveles · Alchemistic Kittens</title>
+    <style>
+      :root {
+        --bg: #14101f;
+        --panel: #221a33;
+        --line: #3c3054;
+        --text: #e8e0f5;
+        --muted: #cfc4e8;
+        --gold: #ffd75e;
+        --green: #7ee081;
+        --red: #ff7a6e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: monospace;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      header h1 {
+        font-size: 18px;
+        margin: 0;
+        color: var(--gold);
+      }
+      header a {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      main {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 14px;
+        align-items: flex-start;
+      }
+      #canvas-wrap {
+        flex: 1 1 640px;
+        max-width: 960px;
+      }
+      canvas {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 2px solid var(--line);
+        border-radius: 8px;
+        touch-action: none;
+        image-rendering: pixelated;
+        background: #14101f;
+      }
+      #panel {
+        flex: 0 1 340px;
+        min-width: 300px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: 92vh;
+        overflow-y: auto;
+      }
+      fieldset {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        margin: 0;
+        padding: 8px;
+      }
+      legend {
+        color: var(--gold);
+        font-size: 13px;
+        padding: 0 6px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 6px 0 2px;
+      }
+      input[type='text'],
+      input[type='number'],
+      select,
+      textarea {
+        width: 100%;
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 7px 8px;
+        font-family: monospace;
+        font-size: 14px;
+      }
+      textarea {
+        min-height: 110px;
+        resize: vertical;
+      }
+      button {
+        background: #37294f;
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-family: monospace;
+        font-size: 14px;
+        min-height: 38px;
+        cursor: pointer;
+      }
+      button:active {
+        background: #4a3768;
+      }
+      button.primary {
+        background: #2e5d3a;
+        border-color: var(--green);
+      }
+      button.danger {
+        background: #5d2e2e;
+        border-color: var(--red);
+      }
+      #palette {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .pal-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        width: 72px;
+        padding: 6px 2px;
+        font-size: 10px;
+      }
+      .pal-btn img {
+        width: 36px;
+        height: 36px;
+        image-rendering: pixelated;
+      }
+      .pal-btn.active {
+        border-color: var(--gold);
+        background: #4a3a1e;
+      }
+      #pool-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .pool-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+      }
+      .pool-row input[type='number'] {
+        width: 70px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .row > * {
+        flex: 1;
+      }
+      .hint {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      #sel-box.hidden {
+        display: none;
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        background: var(--green);
+        color: #10240f;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-family: monospace;
+        font-size: 14px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+        z-index: 10;
+      }
+      #toast.show {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>🐈‍⬛⚗️ Editor de niveles</h1>
+      <a href="./">← Volver al juego</a>
+    </header>
+    <main>
+      <div id="canvas-wrap">
+        <canvas id="board" width="960" height="640"></canvas>
+        <p class="hint">
+          Toca un objeto de la paleta y luego toca el mapa para colocarlo. Toca un objeto del mapa
+          para seleccionarlo y arrastrarlo.
+        </p>
+      </div>
+      <aside id="panel">
+        <fieldset>
+          <legend>Pantalla</legend>
+          <label for="load-select">Cargar existente</label>
+          <select id="load-select"></select>
+          <label for="scr-id">ID</label>
+          <input type="text" id="scr-id" value="mi-nivel" />
+          <label for="scr-name">Nombre</label>
+          <input type="text" id="scr-name" value="Mi pantalla" />
+          <label for="scr-orders">Pedidos simultáneos máx.</label>
+          <input type="number" id="scr-orders" min="1" max="5" value="1" />
+        </fieldset>
+
+        <fieldset>
+          <legend>Objetos</legend>
+          <div id="palette"></div>
+        </fieldset>
+
+        <fieldset id="sel-box" class="hidden">
+          <legend>Objeto seleccionado</legend>
+          <div class="row">
+            <div>
+              <label for="sel-x">X</label>
+              <input type="number" id="sel-x" />
+            </div>
+            <div>
+              <label for="sel-y">Y</label>
+              <input type="number" id="sel-y" />
+            </div>
+          </div>
+          <div id="sel-ingredient-wrap">
+            <label for="sel-ingredient">Ingrediente</label>
+            <select id="sel-ingredient"></select>
+          </div>
+          <label for="sel-label">Etiqueta</label>
+          <input type="text" id="sel-label" />
+          <div class="row" style="margin-top: 8px">
+            <button id="sel-delete" class="danger">🗑 Eliminar</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Pedidos (pociones)</legend>
+          <div id="pool-list"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Exportar / Importar</legend>
+          <div class="row">
+            <button id="btn-save">💾 Guardar borrador</button>
+            <button id="btn-load-draft">📂 Cargar borrador</button>
+          </div>
+          <div class="row" style="margin-top: 8px">
+            <button id="btn-json" class="primary">⬇ Descargar JSON</button>
+            <button id="btn-ts">📋 Copiar TS para worlds.ts</button>
+          </div>
+          <label for="json-area" style="margin-top: 8px">JSON (pegar e importar)</label>
+          <textarea id="json-area" placeholder='{"id":"mi-nivel", ...}'></textarea>
+          <div class="row" style="margin-top: 8px">
+            <button id="btn-import">⬆ Importar JSON</button>
+            <button id="btn-clear">🧹 Vaciar mapa</button>
+          </div>
+        </fieldset>
+      </aside>
+    </main>
+    <div id="toast"></div>
+    <script type="module" src="/src/editor/main.ts"></script>
+  </body>
+</html>

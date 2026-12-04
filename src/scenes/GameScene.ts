@@ -9,7 +9,7 @@ import { OrderSystem, type Order } from '../game/OrderSystem';
 import { Fx } from '../game/Fx';
 import { getConfig, screenDuration } from '../game/config';
 import { showHud, hideHud, updateHud, type HudState } from '../ui/hud';
-import { getPendingStart } from '../game/session';
+import { getPendingStart, hideBootOverlay } from '../game/session';
 import { getTouchState, clearTouchJust } from '../game/touch';
 
 export class GameScene extends Phaser.Scene {
@@ -36,6 +36,7 @@ export class GameScene extends Phaser.Scene {
   private interactDistance = 92;
   private cleanSeconds = 1.5;
   private over = false;
+  private roomRt: Phaser.GameObjects.RenderTexture | null = null;
   private hint = '';
   private readonly hud: HudState = {
     levelName: '',
@@ -104,6 +105,9 @@ export class GameScene extends Phaser.Scene {
     this.keyP = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.P);
     this.hud.levelName = this.screen.name;
     showHud();
+    hideBootOverlay();
+    this.scale.on('resize', this.handleResize, this);
+    this.events.once('shutdown', () => this.scale.off('resize', this.handleResize, this));
     const banner = this.add
       .text(480, 300, `${this.world.emoji} ${this.screen.name}`, {
         fontFamily: 'monospace',
@@ -427,14 +431,25 @@ export class GameScene extends Phaser.Scene {
     h.progressLabel = cleaning ? 'Limpiando con varita 🪄' : 'Moliendo en el mortero 🥣...';
   }
 
+  private handleResize(): void {
+    this.buildRoom();
+  }
+
   private buildRoom(): void {
+    this.roomRt?.destroy();
+    const W = this.scale.width;
+    const H = this.scale.height;
     const rt = this.add
-      .renderTexture(0, 0, 960, 640)
+      .renderTexture(0, 0, W, H)
       .setOrigin(0, 0)
       .setDepth(0);
+    this.roomRt = rt;
     const T = 64;
-    for (let row = 0; row < 8; row++) {
-      for (let col = 0; col < 14; col++) {
+    const cols = Math.max(1, Math.round((W - 64) / T));
+    const rows = Math.max(1, Math.round((H - 128) / T));
+    const floorBottom = 96 + rows * T;
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
         const x = 32 + col * T;
         const y = 96 + row * T;
         const deco = (row * 73 + col * 151) % 23;
@@ -442,14 +457,16 @@ export class GameScene extends Phaser.Scene {
         rt.draw(deco === 0 ? 'floor-rune' : deco === 1 ? 'floor-crack' : base, x, y);
       }
     }
-    for (let col = 0; col < 15; col++) {
+    const topCols = Math.ceil(W / T);
+    for (let col = 0; col < topCols; col++) {
       rt.draw('wall-top', col * T, 32);
       rt.draw('wall-face', col * T, 64);
-      rt.draw('wall-face', col * T, 608);
+      rt.draw('wall-face', col * T, floorBottom);
     }
-    for (let row = 0; row < 9; row++) {
+    const sideRows = Math.ceil((floorBottom - 64) / T);
+    for (let row = 0; row < sideRows; row++) {
       rt.draw('wall-face', 0, 64 + row * T);
-      rt.draw('wall-face', 928, 64 + row * T);
+      rt.draw('wall-face', W - 32, 64 + row * T);
     }
   }
 }
