@@ -74,7 +74,7 @@ export class GameScene extends Phaser.Scene {
     this.cleanSeconds = cfg.interaction.cleanSeconds;
     this.timeLeft = screenDuration(this.screen.id);
     this.hint = 'Coge un ingrediente del puesto superior (E junto a él)';
-    this.buildFloor();
+    this.buildRoom();
     const usedIngredients = new Set(
       this.screen.pool.flatMap((d) => RECIPES[d.recipeId].steps),
     );
@@ -427,19 +427,29 @@ export class GameScene extends Phaser.Scene {
     h.progressLabel = cleaning ? 'Limpiando con varita 🪄' : 'Moliendo en el mortero 🥣...';
   }
 
-  private buildFloor(): void {
+  private buildRoom(): void {
     const rt = this.add
       .renderTexture(0, 0, 960, 640)
       .setOrigin(0, 0)
       .setDepth(0);
-    for (let row = 0; row < 40; row++) {
-      for (let col = 0; col < 18; col++) {
-        const x = col * 64 + (row % 2) * 32 - 32;
-        const y = 48 + row * 16;
+    const T = 32;
+    for (let row = 0; row < 16; row++) {
+      for (let col = 0; col < 28; col++) {
+        const x = 32 + col * T;
+        const y = 96 + row * T;
         const deco = (row * 73 + col * 151) % 23;
         const base = (row + col) % 2 === 0 ? 'floor' : 'floor-b';
         rt.draw(deco === 0 ? 'floor-rune' : deco === 1 ? 'floor-crack' : base, x, y);
       }
+    }
+    for (let col = 0; col < 30; col++) {
+      rt.draw('wall-top', col * T, 32);
+      rt.draw('wall-face', col * T, 64);
+      rt.draw('wall-face', col * T, 608);
+    }
+    for (let row = 0; row < 18; row++) {
+      rt.draw('wall-face', 0, 64 + row * T);
+      rt.draw('wall-face', 928, 64 + row * T);
     }
   }
 }
