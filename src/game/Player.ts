@@ -15,6 +15,9 @@ export class Player {
   x: number;
   y: number;
   private readonly speed: number;
+  private now = 0;
+  private poseUntil = 0;
+  private poseTexture = 'char-idle';
 
   constructor(scene: Phaser.Scene, x: number, y: number, speed = 235) {
     this.x = x;
@@ -30,7 +33,14 @@ export class Player {
       .setDepth(21);
   }
 
+  setPose(texture: string, seconds: number): void {
+    this.poseTexture = texture;
+    this.poseUntil = this.now + seconds;
+  }
+
   update(dt: number, input: MoveInput, stations: Station[]): void {
+    this.now += dt;
+    const posing = this.now < this.poseUntil;
     let vx = input.x;
     let vy = input.y;
     const mag = Math.hypot(vx, vy);
@@ -38,11 +48,21 @@ export class Player {
       vx /= mag;
       vy /= mag;
     }
-    if (mag > 0.05 && !this.sprite.anims.isPlaying) {
-      this.sprite.play('char-run');
-    } else if (mag <= 0.05 && this.sprite.anims.isPlaying) {
-      this.sprite.stop();
-      this.sprite.setTexture('char-idle');
+    if (posing) {
+      if (this.sprite.anims.isPlaying || this.sprite.texture.key !== this.poseTexture) {
+        this.sprite.stop();
+        this.sprite.setTexture(this.poseTexture);
+      }
+    } else {
+      if (mag > 0.05) {
+        if (!this.sprite.anims.isPlaying) this.sprite.play('char-run');
+      } else if (this.sprite.anims.isPlaying) {
+        this.sprite.stop();
+      }
+      const idleKey = this.item ? 'char-carry' : 'char-idle';
+      if (!this.sprite.anims.isPlaying && this.sprite.texture.key !== idleKey) {
+        this.sprite.setTexture(idleKey);
+      }
     }
     const nx = this.x + vx * this.speed * dt;
     const ny = this.y + vy * this.speed * dt;

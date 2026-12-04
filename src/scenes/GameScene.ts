@@ -154,6 +154,7 @@ export class GameScene extends Phaser.Scene {
       );
       this.orders.update(dt, (o) => this.onOrderExpire(o));
       if (this.mortarSlot && this.mortarSlot.progress < this.holdNeeded) {
+        this.player.setPose('char-grind', 0.2);
         this.mortarSlot.progress += dt;
         if (this.mortarSlot.progress >= this.holdNeeded) {
           this.mortarSlot.progress = this.holdNeeded;
@@ -189,6 +190,7 @@ export class GameScene extends Phaser.Scene {
         this.cauldron.state === 'exploded' &&
         this.player.item?.kind === 'wand'
       ) {
+        this.player.setPose('char-clean', 0.2);
         if (this.cauldron.cleanTick(dt, this.cleanSeconds)) {
           this.player.item = null;
           Fx.sfx('clean');
@@ -234,6 +236,7 @@ export class GameScene extends Phaser.Scene {
             this.score += res.points;
             this.cans += res.cans;
             this.player.item = null;
+            this.player.setPose('char-cheer', 0.9);
             Fx.sfx('deliver');
             Fx.floatingText(
               this,
@@ -261,6 +264,7 @@ export class GameScene extends Phaser.Scene {
           );
           if (res === 'ok') {
             this.player.item = null;
+            this.player.setPose('char-stir', 0.6);
             Fx.sfx('drop');
             this.setHint('Al caldero 🍲');
           } else if (res === 'needsPrep') {
@@ -392,6 +396,7 @@ export class GameScene extends Phaser.Scene {
         .join('');
       return {
         emoji: o.recipe.emoji,
+        icon: o.recipe.id,
         name: o.recipe.name,
         timeLeft: Math.max(0, o.timeLeft),
         timeLimit: o.timeLimit,

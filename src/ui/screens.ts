@@ -32,7 +32,7 @@ function show(id: string): void {
 function medalBadge(medal: Medal | null): string {
   if (!medal) return '<span style="color:#777">🐟 sin atún</span>';
   const color = `#${MEDAL_COLOR[medal].toString(16).padStart(6, '0')}`;
-  return `<span>🐟</span> <b style="color:${color}">atún de ${MEDAL_LABEL[medal]}</b>`;
+  return `<img src="assets/tuna-${medal}.png" alt="" style="width:22px;height:22px;vertical-align:-5px" /> <b style="color:${color}">atún de ${MEDAL_LABEL[medal]}</b>`;
 }
 
 export function initUI(): void {
@@ -261,7 +261,7 @@ function renderResults(
   const medalEl = $('results-medal');
   if (medal) {
     const color = `#${MEDAL_COLOR[medal].toString(16).padStart(6, '0')}`;
-    medalEl.innerHTML = `<span>🐟</span> <b style="color:${color}">Atún de ${MEDAL_LABEL[medal]} conseguido</b>`;
+    medalEl.innerHTML = `<img src="assets/tuna-${medal}.png" alt="" style="width:28px;height:28px;vertical-align:-8px" /> <b style="color:${color}">Atún de ${MEDAL_LABEL[medal]} conseguido</b>`;
   } else {
     medalEl.textContent = 'Sin atún esta vez';
     medalEl.style.color = '#ff6b6b';
@@ -269,20 +269,15 @@ function renderResults(
 
   const t = screenMedals(d.screenId);
   const thresholds = [t.bronze, t.silver, t.gold];
-  const colors = ['#cd7f32', '#c0c0c0', '#ffd700'];
   const labels = ['Atún bronce', 'Atún plata', 'Atún oro'];
-  const fills = [
-    Math.max(0, Math.min(1, d.cans / thresholds[0])),
-    Math.max(0, Math.min(1, (d.cans - thresholds[0]) / (thresholds[1] - thresholds[0]))),
-    Math.max(0, Math.min(1, (d.cans - thresholds[1]) / (thresholds[2] - thresholds[1]))),
-  ];
   const row = $('results-cans');
   row.innerHTML = '';
   for (let i = 0; i < 3; i++) {
     const shown = i < 2 ? Math.min(d.cans, thresholds[i]) : d.cans;
+    const tier = ['bronze', 'silver', 'gold'][i];
     const wrap = document.createElement('div');
     wrap.innerHTML = `
-      <div class="can" style="background:${colors[i]}"><div class="fill" style="height:${fills[i] * 100}%"></div></div>
+      <img class="can-img" src="assets/tuna-${tier}.png" alt="${labels[i]}" style="opacity:${d.cans >= thresholds[i] ? 1 : 0.35}" />
       <div class="can-label">${labels[i]}</div>
       <div class="can-count">${shown}/${thresholds[i]} 🐟</div>`;
     row.appendChild(wrap);

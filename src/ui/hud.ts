@@ -1,5 +1,6 @@
 export interface HudOrder {
   emoji: string;
+  icon: string;
   name: string;
   timeLeft: number;
   timeLimit: number;
@@ -82,7 +83,7 @@ export function updateHud(h: HudState): void {
       continue;
     }
     card.root.classList.remove('hidden');
-    card.main.textContent = `${o.emoji} ${o.name}`;
+    card.main.innerHTML = `<img src="assets/potion-${o.icon}.png" alt="" style="height:18px;width:auto;vertical-align:-4px" /> ${o.name}`;
     card.remaining.textContent = o.remaining ? `Falta: ${o.remaining}` : '¡Lista para entregar!';
     const ratio = Math.max(0, Math.min(1, o.timeLeft / o.timeLimit));
     card.fill.style.width = `${ratio * 100}%`;
