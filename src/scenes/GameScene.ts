@@ -432,9 +432,9 @@ export class GameScene extends Phaser.Scene {
       .renderTexture(0, 0, 960, 640)
       .setOrigin(0, 0)
       .setDepth(0);
-    const T = 32;
-    for (let row = 0; row < 16; row++) {
-      for (let col = 0; col < 28; col++) {
+    const T = 64;
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 14; col++) {
         const x = 32 + col * T;
         const y = 96 + row * T;
         const deco = (row * 73 + col * 151) % 23;
@@ -442,12 +442,12 @@ export class GameScene extends Phaser.Scene {
         rt.draw(deco === 0 ? 'floor-rune' : deco === 1 ? 'floor-crack' : base, x, y);
       }
     }
-    for (let col = 0; col < 30; col++) {
+    for (let col = 0; col < 15; col++) {
       rt.draw('wall-top', col * T, 32);
       rt.draw('wall-face', col * T, 64);
       rt.draw('wall-face', col * T, 608);
     }
-    for (let row = 0; row < 18; row++) {
+    for (let row = 0; row < 9; row++) {
       rt.draw('wall-face', 0, 64 + row * T);
       rt.draw('wall-face', 928, 64 + row * T);
     }
