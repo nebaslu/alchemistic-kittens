@@ -44,6 +44,9 @@ export class Player {
       this.sprite.stop();
       this.sprite.setTexture('char-idle');
     }
+    if (Math.abs(vx) > 0.05) {
+      this.sprite.setFlipX(vx < 0);
+    }
     const nx = this.x + vx * this.speed * dt;
     const ny = this.y + vy * this.speed * dt;
     if (!this.collides(nx, this.y, stations)) this.x = nx;

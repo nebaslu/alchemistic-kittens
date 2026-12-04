@@ -149,6 +149,7 @@ export class Cauldron {
   private refreshVisual(): void {
     if (this.state === 'exploded') this.station.setIcon('cauldron-boom');
     else if (this.state === 'ready') this.station.setIcon('cauldron-ready');
+    else if (this.state === 'cooking') this.station.setIcon('cauldron-cooking');
     else this.station.setIcon('cauldron');
     let status = '';
     if (this.state === 'cooking') {
