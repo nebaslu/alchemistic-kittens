@@ -22,7 +22,6 @@ export class Station {
     this.cx = x;
     this.cy = y;
     this.ingredient = ingredient;
-    scene.add.image(x, y + 8, 'base').setDepth(5);
     const iconKey =
       kind === 'ingredient' ? 'station-ingredient' : `station-${kind}`;
     this.icon = scene.add.image(x, y - 10, iconKey).setDepth(10);
